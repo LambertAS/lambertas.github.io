@@ -32,6 +32,8 @@
   --duration-reveal: 560ms;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Things that travel settle like objects: a spring with a 2% overshoot. */
+  --spring: linear(0, 0.052, 0.172, 0.32, 0.47, 0.607, 0.723, 0.816, 0.887, 0.939, 0.975, 0.998, 1.011, 1.018, 1.02, 1.019, 1.017, 1.014, 1.011, 1.008, 1.006, 1.004, 1.002, 1.001, 1);
   --press-scale: 0.97;
   /* One hover system: every hover and focus-visible state shares this timing. */
   --hover-duration: 220ms;
@@ -109,30 +111,41 @@
   navigation: auto;
 }
 ::view-transition-group(root) { animation-duration: var(--duration-fast); }
-::view-transition-group(masthead) { animation-duration: var(--duration-base); }
-/* The active nav pill glides from the old page's item to the new one. */
-::view-transition-group(nav-active) {
-  animation-duration: var(--duration-base);
-  animation-timing-function: var(--ease);
+/* The menu bar stays put while pages change beneath it. */
+.site-header { view-transition-name: site-header; }
+::view-transition-group(site-header) { z-index: 1; }
+html.theme-transition .site-header { view-transition-name: none; }
+/* No cross-fade: the bar on the new page is shown at once, and js/motion.js
+   slides its pill over from the link of the page just left. */
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+/* Pages slide the way the menu runs: further right comes from the right.
+   48px is two squares of the background grid, so the grid lands on itself. */
+:active-view-transition-type(forward) {
+  --from: 48px;
 }
-::view-transition-new(root) {
-  animation: view-in var(--duration-fast) var(--ease);
+:active-view-transition-type(back) {
+  --from: -48px;
 }
+:active-view-transition-type(forward, back)::view-transition-old(root) {
+  animation: page-out 170ms var(--ease-out) both;
+}
+:active-view-transition-type(forward, back)::view-transition-new(root) {
+  animation: page-in 520ms var(--spring) both;
+}
+@keyframes page-out { to { opacity: 0; transform: translateX(calc(var(--from) * -0.5)); } }
+@keyframes page-in { from { opacity: 0; transform: translateX(var(--from)); } }
 /* Card to entry: the clicked card's diagram panel and title grow into the
    entry's diagram and heading (names are set only for that one pair). */
 ::view-transition-group(entry-visual),
 ::view-transition-group(entry-title) {
-  animation-duration: 380ms;
-  animation-timing-function: var(--ease);
+  animation-duration: 620ms;
+  animation-timing-function: var(--spring);
 }
 ::view-transition-old(entry-visual),
 ::view-transition-new(entry-visual) {
   height: 100%;
   object-fit: cover;
-}
-@keyframes view-in {
-  from { opacity: 0; transform: scale(0.98); }
-  to { opacity: 1; transform: scale(1); }
 }
 
 /* Theme-toggle circular reveal (same-document, script-triggered; see js/theme.js). */
@@ -348,7 +361,6 @@ a:focus-visible, button:focus-visible {
   font-weight: 600;
   letter-spacing: -0.01em;
   padding: var(--space-2) var(--space-4);
-  view-transition-name: masthead;
 }
 
 .site-nav {
@@ -373,15 +385,13 @@ a:focus-visible, button:focus-visible {
   right: 0;
   background: var(--color-accent);
   clip-path: inset(0 var(--r, 100%) 0 var(--l, 0) round var(--radius-pill));
-  view-transition-name: nav-active;
 }
 .site-nav__indicator.is-ready {
-  transition: clip-path 180ms var(--ease-out);
+  transition: clip-path 420ms var(--spring);
 }
 .site-nav.has-indicator .site-nav__link[aria-current="page"] {
   background: transparent;
   color: var(--color-text-muted);
-  view-transition-name: none;
 }
 .site-nav.has-indicator .site-nav__link.is-on { color: var(--color-bg); }
 .site-nav__link {
@@ -401,7 +411,6 @@ a:focus-visible, button:focus-visible {
 .site-nav__link[aria-current="page"] {
   background: var(--color-accent);
   color: var(--color-bg);
-  view-transition-name: nav-active;
 }
 
 .theme-toggle {
@@ -493,7 +502,7 @@ main { display: block; }
   border-radius: 10px;
   background: var(--color-surface);
   clip-path: inset(var(--t, 0) 0 var(--b, 100%) 0 round 10px);
-  transition: clip-path 260ms var(--ease-out);
+  transition: clip-path 520ms var(--spring);
 }
 .wide { max-width: var(--site-max); }
 .prose { max-width: var(--measure); }
@@ -776,7 +785,6 @@ main > .frame:last-child { padding-bottom: var(--space-9); }
   transition: border-color var(--hover-duration) var(--ease-out), transform 160ms var(--ease-out);
 }
 .card__link:active { transform: scale(var(--press-scale)); }
-/* The frame clips the panel, so its hover scale never spills past the card. */
 .card__frame {
   flex: 1;
   display: flex;
@@ -786,7 +794,6 @@ main > .frame:last-child { padding-bottom: var(--space-9); }
 .card__panel {
   container-type: inline-size;
   flex: 1;
-  transition: transform var(--hover-duration) var(--ease-out), background-color var(--hover-duration) var(--ease-out);
   display: grid;
   place-items: center;
   min-height: 160px;
@@ -852,22 +859,36 @@ main > .frame:last-child { padding-bottom: var(--space-9); }
 .deal { fill: none; stroke: var(--color-text-muted); stroke-width: 2; stroke-dasharray: 1; }
 .wave { fill: var(--color-accent); }
 .hush, .word { fill: var(--color-text-muted); }
+/* js/pictures.js: these answer the pointer */
+.pic--sla .cell { transition: fill 180ms var(--ease-out), stroke 180ms var(--ease-out); }
+.sheet { transform-box: fill-box; transform-origin: center; }
 .wave, .word { transform-box: fill-box; }
 .word { transform-origin: left center; }
 .wave { transform-origin: center; }
+.ring { fill: none; stroke: var(--color-border); stroke-width: 1.5; }
+.jelly { fill: none; stroke: var(--color-text-muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.jelly__bell { fill: var(--color-bg); }
+.jelly--best { stroke: var(--color-accent); }
+.jelly--best .jelly__bell { fill: var(--color-accent); }
+.hill { fill: var(--color-bg); stroke: var(--color-text-muted); stroke-width: 1.5; stroke-linejoin: round; }
+.level { stroke: var(--color-text-muted); stroke-width: 1; stroke-dasharray: 2 5; }
+.bean { fill: var(--color-accent); transform-box: fill-box; transform-origin: center; }
+.bean__seam { fill: none; stroke: var(--color-bg); stroke-width: 1.6; stroke-linecap: round; }
 @media (prefers-reduced-motion: no-preference) {
-  .is-playing .mail { animation: pic-mail 520ms var(--ease) calc(var(--i) * 160ms + 350ms) backwards; }
+  .is-playing .jelly { animation: pic-gather 1500ms var(--spring) calc(200ms + 70ms * sqrt(var(--i))) backwards; }
+  .is-playing .farm { animation: pic-farm 600ms var(--spring) calc(250ms + 110ms * var(--i)) backwards; }
+  .is-playing .mail { animation: pic-mail 700ms var(--spring) calc(var(--i) * 160ms + 350ms) backwards; }
   .is-playing .cell--path { animation: pic-page 260ms var(--ease-out) calc(var(--i) * 80ms + 200ms) backwards; }
   .pic--sla.is-playing .cell--key { animation: pic-dot 320ms var(--ease-out) 720ms backwards; }
-  .is-playing .screen { animation: pic-fan 800ms var(--ease) 300ms backwards; }
+  .is-playing .screen { animation: pic-fan 900ms var(--spring) 300ms backwards; }
   .is-playing .screen__ui { animation: pic-fade 400ms var(--ease-out) 620ms backwards; }
-  .is-playing .mark { animation: pic-gather 760ms var(--ease) calc(var(--i) * 80ms + 250ms) backwards; }
+  .is-playing .mark { animation: pic-gather 900ms var(--spring) calc(var(--i) * 80ms + 250ms) backwards; }
   .is-playing .deal { animation: pic-tick 300ms var(--ease-out) calc(var(--i) * 80ms + 800ms) backwards; }
-  .is-playing .wave { animation: pic-wave 420ms var(--ease-out) calc(var(--i) * 12ms + 100ms) backwards; }
+  .is-playing .wave { animation: pic-wave 600ms var(--spring) calc(var(--i) * 12ms + 100ms) backwards; }
   .is-playing .word { animation: pic-word 260ms var(--ease-out) calc(var(--i) * 50ms + 600ms) backwards; }
   .is-playing .sheet__page { animation: pic-page 380ms var(--ease-out) calc(var(--i) * 28ms) backwards; }
   .is-playing .sheet__bars { animation: pic-fade 380ms var(--ease-out) calc(var(--i) * 28ms + 60ms) backwards; }
-  .is-playing .slip { animation: pic-slip 800ms var(--ease) 350ms backwards; }
+  .is-playing .slip { animation: pic-slip 900ms var(--spring) 350ms backwards; }
   .pic--rows.is-playing .cell--ghost { animation: pic-fade 400ms var(--ease-out) 700ms backwards; }
   .is-playing .defect__dot { animation: pic-dot 260ms var(--ease-out) calc(var(--i) * 50ms + 200ms) backwards; }
   .is-playing .defect__tick { animation: pic-tick 260ms var(--ease-out) calc(var(--i) * 50ms + 260ms) backwards; }
@@ -877,6 +898,7 @@ main > .frame:last-child { padding-bottom: var(--space-9); }
 @keyframes pic-gather { from { transform: translate(var(--x), var(--y)); } }
 @keyframes pic-wave { from { transform: scaleY(0.12); } }
 @keyframes pic-word { from { opacity: 0; transform: scaleX(0.2); } }
+@keyframes pic-farm { from { opacity: 0; transform: translateY(16px); } }
 @keyframes pic-page { from { fill: var(--color-bg); stroke: var(--color-text-muted); } }
 @keyframes pic-fade { from { opacity: 0; } }
 @keyframes pic-slip { from { transform: translateY(27px); } }
@@ -935,29 +957,6 @@ main > .frame:last-child { padding-bottom: var(--space-9); }
   stroke-linejoin: round;
 }
 .dg-joint { fill: var(--color-text-muted); }
-
-/* Draw-in, once, the first time a diagram scrolls into view (js/motion.js
-   adds .is-drawn). Only with JS and with motion allowed; otherwise the
-   diagram is simply there. */
-@media (prefers-reduced-motion: no-preference) {
-  .js [data-diagram] .dg-node {
-    transform-box: fill-box;
-    transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out);
-    transition-delay: calc(var(--i, 0) * 60ms);
-  }
-  .js [data-diagram] .dg-link {
-    stroke-dasharray: 1;
-    transition: stroke-dashoffset 300ms var(--ease-out) 150ms;
-  }
-  .js [data-diagram] .dg-head,
-  .js [data-diagram] .dg-joint {
-    transition: opacity 200ms var(--ease-out) 350ms;
-  }
-  .js [data-diagram]:not(.is-drawn) .dg-node { opacity: 0; transform: translateY(8px); }
-  .js [data-diagram]:not(.is-drawn) .dg-link { stroke-dashoffset: 1; }
-  .js [data-diagram]:not(.is-drawn) .dg-head,
-  .js [data-diagram]:not(.is-drawn) .dg-joint { opacity: 0; }
-}
 
 /* Steps light up one after another as the diagram travels up the window, and
    dim again on the way back: the reader's own scroll runs the process. Same
@@ -1053,7 +1052,9 @@ main > .frame:last-child { padding-bottom: var(--space-9); }
   line-height: 1.05;
   margin-bottom: var(--space-3);
 }
+.chart-slot .pic { width: min(100%, var(--pic-max)); }
 .chart-slot {
+  padding: var(--space-4);
   margin: var(--space-5) 0 var(--space-6);
   aspect-ratio: 3 / 1;
   display: grid;
@@ -1063,8 +1064,9 @@ main > .frame:last-child { padding-bottom: var(--space-9); }
 }
 
 /* ==========================================================================
-   Dot figure (Research, stroke paper): one dot per test patient. Filled and
-   hollow carry the meaning, not colour alone; js/stroke-dots.js fills it.
+   Data story (Research, stroke paper). The chart stays in place while the
+   steps scroll past; js/stroke-story.js draws it. Without JS the steps read
+   as plain text and the chart and controls are left out.
    ========================================================================== */
 .visually-hidden {
   position: absolute;
@@ -1075,24 +1077,89 @@ main > .frame:last-child { padding-bottom: var(--space-9); }
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.dotfig {
-  container-type: inline-size;
-  margin: var(--space-5) 0 var(--space-6);
-  padding: clamp(16px, 3vw, 28px);
+.story { margin: var(--space-5) 0 var(--space-7); }
+.story__stage {
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-3));
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 54vh;
+  height: 54svh;
+  min-height: 250px;
   border-radius: 12px;
   background: var(--color-surface);
 }
-.dotfig__controls {
+.story__stage canvas { flex: 1; min-height: 0; width: 100%; }
+.story__key {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4) var(--space-6);
+  gap: 2px var(--space-4);
+  padding: 0 var(--space-4) var(--space-3);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--color-text-muted);
 }
-html:not(.js) .dotfig__controls,
-html:not(.js) .dotfig .dots,
-html:not(.js) .dotfig__label { display: none; }
+.key {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border: 1.5px solid var(--color-text-muted);
+  border-radius: 50%;
+}
+.key--caught { border-color: var(--color-accent); background: var(--color-accent); }
+.key--alarm { border-color: var(--color-text); background: var(--color-text); }
+.story__step {
+  display: flex;
+  align-items: flex-end;
+  min-height: 62vh;
+}
+.story__step p:first-child {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.375rem;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+/* On phones a step passes under the chart, so it leaves before it gets there. */
+.js .story__step { opacity: 0; transition: opacity 260ms var(--ease-out); }
+.js .story__step.is-now { opacity: 1; }
+.story__step--try { min-height: 0; padding-top: 30vh; }
+.story__step--try .seg { margin-top: var(--space-4); }
+.story .seg__row { width: fit-content; background: var(--color-surface); }
+/* The key arrives with the split, when its colours start to mean something. */
+.js .story__key { transition: opacity 260ms var(--ease-out); }
+.js .story__stage:not(.is-split) .story__key { opacity: 0; }
+html:not(.js) .story__stage,
+html:not(.js) .story__step--try { display: none; }
+html:not(.js) .story__step { min-height: 0; margin-bottom: var(--space-4); }
+@media (min-width: 760px) {
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 322px);
+    column-gap: var(--space-7);
+  }
+  .story__stage {
+    align-self: start;
+    height: calc(100vh - var(--header-height) - 48px);
+    max-height: 640px;
+  }
+  .story__step { min-height: 76vh; align-items: center; }
+  .story__step:first-child { min-height: 56vh; }
+  /* As tall as the chart, so the chart stays put while its controls are in use. */
+  .story__step--try {
+    min-height: min(640px, calc(100vh - var(--header-height) - 48px));
+    padding: 0;
+  }
+  .js .story__step { opacity: 0.3; }
+  .js .story__step--try { opacity: 0.3; }
+  .js .story__step.is-now { opacity: 1; }
+}
+.entry__content--after { margin-top: 0; }
 .seg { border: 0; margin: 0; padding: 0; min-width: 0; }
 .seg legend,
-.dotfig__stats dt {
+.story__stats dt {
   padding: 0;
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -1128,48 +1195,25 @@ html:not(.js) .dotfig__label { display: none; }
 }
 .seg__opt input:checked + span { background: var(--color-accent); color: var(--color-bg); }
 .seg__opt input:focus-visible + span { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.dotfig__stats {
+.story__stats {
   display: grid;
   grid-template-columns: repeat(3, auto);
   justify-content: start;
-  gap: var(--space-2) var(--space-7);
+  gap: var(--space-3) var(--space-5);
   margin: var(--space-5) 0 0;
 }
-.dotfig__stats dd {
+.story__stats dd {
   margin: 2px 0 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(1.25rem, 6cqi, 2rem);
+  font-size: 1.375rem;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.dotfig__label { margin: var(--space-5) 0 var(--space-3); font-size: 0.875rem; line-height: 1.4; }
-.dots { display: grid; }
-.dots i { aspect-ratio: 1; border-radius: 50%; }
-.dots--pos { grid-template-columns: repeat(10, 1fr); gap: 6px; max-width: 300px; }
-.dots--pos i {
-  border: 1.5px solid var(--color-text-muted);
-  transition: background-color 220ms var(--ease-out) var(--d, 0ms), border-color 220ms var(--ease-out) var(--d, 0ms);
-}
-.dots--pos .is-lit { background: var(--color-accent); border-color: var(--color-accent); }
-.dots--neg { grid-template-columns: repeat(36, 1fr); gap: 2px; }
-.dots--neg i {
-  background: color-mix(in oklab, var(--color-text-muted) 38%, var(--color-surface));
-  transform: scale(0.6);
-  transition: background-color 220ms var(--ease-out) var(--d, 0ms), transform 220ms var(--ease-out) var(--d, 0ms);
-}
-.dots--neg .is-lit { background: var(--color-text); transform: scale(1); }
-@container (min-width: 520px) {
-  .dots--pos { grid-template-columns: repeat(25, 1fr); max-width: none; }
-  .dots--neg { grid-template-columns: repeat(54, 1fr); gap: 3px; }
-}
-.dotfig__caption { margin-top: var(--space-5); font-size: 0.8125rem; line-height: 1.5; color: var(--color-text-muted); }
+.story__source { margin-top: var(--space-4); font-size: 0.8125rem; line-height: 1.5; color: var(--color-text-muted); }
 /* A link inside small muted text needs a resting underline to be seen as one. */
 .ink-link--on { text-decoration: underline; text-underline-offset: 0.2em; }
-@media (prefers-reduced-motion: reduce) {
-  .dots i { transition-delay: 0ms !important; }
-}
 /* Home card: the same 50 patients, 39 caught. */
 .ptgrid { width: min(100%, 300px); height: auto; }
 .pt { fill: none; stroke: var(--color-text-muted); stroke-width: 2; }
@@ -1351,14 +1395,12 @@ html:not(.js) .dotfig__label { display: none; }
   .text-link:focus-visible .arrow-icon,
   .card__link:focus-visible .arrow-icon { transform: translateX(4px); }
   .button--primary:focus-visible { transform: translateY(-1px); }
-  .card__link:focus-visible .card__panel { transform: scale(1.03); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .teaser-link:hover .arrow-icon,
   .text-link:hover .arrow-icon,
   .card__link:hover .arrow-icon { transform: translateX(4px); }
   .button--primary:hover { transform: translateY(-1px); }
-  .card__link:hover .card__panel { transform: scale(1.03); }
 }
 
 /* ==========================================================================
@@ -1366,14 +1408,9 @@ html:not(.js) .dotfig__label { display: none; }
    ========================================================================== */
 [data-reveal] {
   opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 40ms);
+  transition: opacity 400ms var(--ease-out);
 }
-[data-reveal].is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
+[data-reveal].is-visible { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .js [data-enter] .section__heading,
   .js [data-enter] .page-heading {
@@ -1382,18 +1419,16 @@ html:not(.js) .dotfig__label { display: none; }
   }
   .js [data-enter].is-in .section__heading,
   .js [data-enter].is-in .page-heading { clip-path: inset(0 0 0 0); }
-  /* Cards wait for their section, then follow the heading in order. */
-  .js [data-enter]:not(.is-in) [data-reveal] { opacity: 0; transform: translateY(8px); }
+  /* About has no headings beside its lists on wide screens, so there the
+     items fade in together with their section, each gap shorter than the last. */
+  .js [data-enter]:not(.is-in) [data-reveal] { opacity: 0; }
   .js [data-enter].is-in [data-reveal] {
     opacity: 1;
-    transform: translateY(0);
-    transition-delay: calc(180ms + var(--i, 0) * 40ms);
+    transition-delay: calc(80ms + 90ms * sqrt(var(--i, 0)));
   }
+  /* A page that slid in needs no second entrance. */
+  .js.has-arrived .page-heading { clip-path: none; }
 }
-
-/* Returning from an entry: the section is shown settled, with no entrance. */
-.js [data-enter].is-settled .section__heading,
-.js [data-enter].is-settled [data-reveal] { transition: none; }
 
 /* ==========================================================================
    Reduced motion
@@ -1520,6 +1555,9 @@ html:not(.js) .dotfig__label { display: none; }
   .entry--railed { display: contents; }
   /* Work and Research: each entry keeps a real box (subgrid), so anchor links
      and the Work index can find it. About keeps display: contents. */
+  .story { grid-column: 1 / -1; }
+  .entry--railed .entry__content--after,
+  .entry--railed:first-child .entry__content--after { padding-top: 0; }
   .rail-grid:not(.rail-grid--entries) > .entry--railed {
     display: grid;
     grid-column: 1 / -1;

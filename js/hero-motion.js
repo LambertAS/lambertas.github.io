@@ -4,11 +4,13 @@
 (function () {
   if (!Element.prototype.animate) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // Arriving from another page already has its own movement.
+  var arrived = document.documentElement.classList.contains('has-arrived');
 
   var EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
   // --- Name: each word rises a little, one after another.
-  Array.prototype.forEach.call(document.querySelectorAll('.hero__word'), function (word, i) {
+  if (!arrived) Array.prototype.forEach.call(document.querySelectorAll('.hero__word'), function (word, i) {
     word.animate(
       [{ transform: 'translateY(0.28em)' }, { transform: 'none' }],
       { duration: 700, delay: i * 70, easing: EASE, fill: 'backwards' }

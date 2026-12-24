@@ -35,28 +35,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600&family=Public+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="expect" href="#site-end" blocking="render">
-<script>
-// Card to entry: on arrival, land on the entry and name its diagram and title
-// so the clicked card morphs into them (the card side is named in js/motion.js).
-window.addEventListener('pagereveal', function (evt) {
-  if (!location.hash) return;
-  var entry = document.getElementById(location.hash.slice(1));
-  if (!entry || !entry.classList.contains('entry')) return;
-  entry.scrollIntoView({ block: 'start', behavior: 'instant' });
-  var content = entry.querySelector('[data-reveal]');
-  if (content) content.classList.add('is-visible');
-  if (!evt.viewTransition) return;
-  var v = entry.querySelector('.diagram, .chart-slot'), t = entry.querySelector('.entry__title');
-  if (v) v.style.viewTransitionName = 'entry-visual';
-  if (t) t.style.viewTransitionName = 'entry-title';
-  var clear = function () {
-    if (v) v.style.viewTransitionName = '';
-    if (t) t.style.viewTransitionName = '';
-  };
-  // A cancelled transition rejects; clear the names either way.
-  evt.viewTransition.finished.then(clear, clear);
-});
-</script>
+<script src="js/transitions.js"></script>
 <noscript><style>[data-reveal]{opacity:1;transform:none;}</style></noscript>
 </head>
 <body>
@@ -121,7 +100,7 @@ window.addEventListener('pagereveal', function (evt) {
             <p>2026</p>
             <ul class="rail-tags"><li>Python</li><li>pandas</li><li>python-pptx</li></ul>
           </div>
-          <div class="entry__content" data-reveal style="--i:0">
+          <div class="entry__content">
             <h2 class="entry__title">Employee pulse survey analytics pipeline</h2>
             <p class="entry__result">One PowerPoint report for each of 88 reporting units, generated instead of assembled by hand.</p>
             <figure class="diagram" data-diagram role="img" aria-label="Process: Raw export, then Org-unit mapping, then Stratified sampling, then Integrity check, then One report per unit. From Raw export: Open text, then Whole-word themes.">
@@ -143,7 +122,7 @@ window.addEventListener('pagereveal', function (evt) {
             <p>2026</p>
             <ul class="rail-tags"><li>Python</li><li>Excel</li><li>Power Query</li></ul>
           </div>
-          <div class="entry__content" data-reveal style="--i:1">
+          <div class="entry__content">
             <h2 class="entry__title">Data quality remediation</h2>
             <p class="entry__result">211 misaligned rows traced to a single partial sort, and a procedure written to prevent it.</p>
             <figure class="diagram" data-diagram role="img" aria-label="Process: Rows misaligned, then Trace column order, then Root cause: partial sort, then Prevention procedure.">
@@ -163,7 +142,7 @@ window.addEventListener('pagereveal', function (evt) {
             <p>2026</p>
             <ul class="rail-tags"><li>Google Sheets</li><li>Apps Script</li><li>Process mapping</li></ul>
           </div>
-          <div class="entry__content" data-reveal style="--i:2">
+          <div class="entry__content">
             <h2 class="entry__title">Store internship scoring tracker and reminders</h2>
             <p class="entry__result">One reminder email per store, listing exactly which interns still have missing scores.</p>
             <figure class="diagram" data-diagram role="img" aria-label="Process: Google Form + HR system export, then Live Sheets formulas, then Completion rate per store, then Apps Script reminder, then One email per store.">
@@ -184,7 +163,7 @@ window.addEventListener('pagereveal', function (evt) {
             <p>2026</p>
             <ul class="rail-tags"><li>Power BI</li><li>Power Query</li><li>DAX</li></ul>
           </div>
-          <div class="entry__content" data-reveal style="--i:3">
+          <div class="entry__content">
             <h2 class="entry__title">HR service ticket SLA dashboard</h2>
             <p class="entry__result">A filterable report covering 2022 to 2026, in place of a spreadsheet that showed one period.</p>
             <figure class="diagram" data-diagram role="img" aria-label="Process: Ticket export, then State logic: open / not accepted / closed, then Lookup table: category × sub-category → target, then Power BI measures, then Filters and charts.">
@@ -206,7 +185,7 @@ window.addEventListener('pagereveal', function (evt) {
             <p>2026</p>
             <ul class="rail-tags"><li>Figma</li><li>Wireframing</li><li>Prototyping</li></ul>
           </div>
-          <div class="entry__content" data-reveal style="--i:4">
+          <div class="entry__content">
             <h2 class="entry__title">Performance Management System dashboard prototypes</h2>
             <p class="entry__result">Three role-based views, in place of one design that showed every role the same thing.</p>
             <figure class="diagram" data-diagram role="img" aria-label="Process: One system, then Associate, People Leader, Admin (deadline countdown).">
@@ -226,7 +205,7 @@ window.addEventListener('pagereveal', function (evt) {
             <p>2026</p>
             <ul class="rail-tags"><li>Requirements analysis</li><li>BRD writing</li><li>Cost-benefit analysis</li></ul>
           </div>
-          <div class="entry__content" data-reveal style="--i:5">
+          <div class="entry__content">
             <h2 class="entry__title">Requirements work on HR system upgrades</h2>
             <p class="entry__result">Two requirement documents written and a third supported, all taken into build.</p>
             <figure class="diagram" data-diagram role="img" aria-label="Process: HR need, then Weekly HR-IT sessions, then BRD in Bahasa Indonesia, then Approved, then Build.">
@@ -244,7 +223,7 @@ window.addEventListener('pagereveal', function (evt) {
             <p>2026</p>
             <ul class="rail-tags"><li>Test design</li><li>Defect tracking</li><li>Documentation</li></ul>
           </div>
-          <div class="entry__content" data-reveal style="--i:6">
+          <div class="entry__content">
             <h2 class="entry__title">User acceptance testing, performance appraisal module</h2>
             <p class="entry__result">20 defects logged, and each one retested to closure before launch.</p>
             <figure class="diagram" data-diagram role="img" aria-label="Process: Scenarios written first, then Phase 1: goal setting, then Phase 2: supervisor views, PDP, mid-year, then 20 defects logged, then Retest to closure, then Launch + user manual.">
@@ -262,7 +241,7 @@ window.addEventListener('pagereveal', function (evt) {
             <p>2026</p>
             <ul class="rail-tags"><li>Python</li><li>faster-whisper</li><li>Google Colab</li></ul>
           </div>
-          <div class="entry__content" data-reveal style="--i:7">
+          <div class="entry__content">
             <h2 class="entry__title">Batch transcription of Indonesian voice recordings</h2>
             <p class="entry__result">A notebook built for about 30 hours of audio that loses one file at most if it disconnects.</p>
             <figure class="diagram" data-diagram role="img" aria-label="Process: Google Drive, then Silence filter, then faster-whisper large-v3 on GPU, then Skip finished files, then One .txt per recording.">

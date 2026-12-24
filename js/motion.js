@@ -6,7 +6,8 @@
     setTimeout(function () { root.classList.add('is-loaded'); }, 200);
   });
 
-  // Scroll-triggered reveals: one staggered entrance per list.
+  // Scroll-triggered reveals. The huge top margin counts anything above the
+  // window as seen, so a fast scroll or a jump never leaves a gap behind.
   var revealEls = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
   if (revealEls.length) {
     if (hasIO) {
@@ -17,33 +18,16 @@
             revealObserver.unobserve(entry.target);
           }
         });
-      }, { threshold: 0, rootMargin: '0px 0px 15% 0px' });
+      }, { threshold: 0, rootMargin: '99999px 0px 15% 0px' });
       revealEls.forEach(function (el) { revealObserver.observe(el); });
     } else {
       revealEls.forEach(function (el) { el.classList.add('is-visible'); });
     }
   }
 
-  // Process diagrams draw in once, the first time each one is mostly in view.
-  var diagrams = Array.prototype.slice.call(document.querySelectorAll('[data-diagram]'));
-  if (diagrams.length) {
-    if (hasIO) {
-      var drawObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-drawn');
-            drawObserver.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0, rootMargin: '0px 0px -25% 0px' });
-      diagrams.forEach(function (el) { drawObserver.observe(el); });
-    } else {
-      diagrams.forEach(function (el) { el.classList.add('is-drawn'); });
-    }
-  }
-
-  // Card pictures play once on scrolling into view, then replay on hover or
-  // keyboard focus. The finished drawing is the markup itself.
+  // Pictures play once on scrolling into view, and again on hover or keyboard
+  // focus. The finished drawing is the markup itself. Three of them answer the
+  // pointer instead of replaying (js/pictures.js).
   var pics = Array.prototype.slice.call(document.querySelectorAll('.pic'));
   if (pics.length && hasIO && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
     var play = function (pic) {
@@ -62,7 +46,8 @@
     pics.forEach(function (pic) {
       picObserver.observe(pic);
       var link = pic.closest('.card__link');
-      if (hovers) link.addEventListener('pointerenter', function () { play(pic); });
+      if (!link) return;
+      if (hovers && !pic.hasAttribute('data-follow')) link.addEventListener('pointerenter', function () { play(pic); });
       link.addEventListener('focus', function () { if (link.matches(':focus-visible')) play(pic); });
     });
   }
@@ -106,17 +91,22 @@
       indicator.style.height = r.height + 'px';
       links.forEach(function (l) { l.classList.toggle('is-on', l === link); });
     };
-    place(active);
+    var motionOK = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    // Coming from another page of the menu, start on its link and slide over.
+    var before = motionOK && window.cameFrom ? links[window.cameFrom()] : null;
+    place(before || active);
     nav.classList.add('has-indicator');
     // Fonts can change link widths after first paint: re-measure, then allow sliding.
     var settle = function () {
       place(current);
-      requestAnimationFrame(function () { indicator.classList.add('is-ready'); });
+      requestAnimationFrame(function () {
+        indicator.classList.add('is-ready');
+        requestAnimationFrame(function () { if (current === before) place(active); });
+      });
     };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(settle); else settle();
     window.addEventListener('resize', function () { place(current); });
 
-    var motionOK = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
     var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (motionOK) {
       if (canHover) {
@@ -144,7 +134,7 @@
             enterObserver.unobserve(entry.target);
           }
         });
-      }, { threshold: 0, rootMargin: '0px 0px -15% 0px' });
+      }, { threshold: 0, rootMargin: '99999px 0px -15% 0px' });
       enterEls.forEach(function (el) { enterObserver.observe(el); });
     } else {
       enterEls.forEach(function (el) { el.classList.add('is-in'); });
@@ -189,37 +179,4 @@
     spy();
   }
 
-  // Card to entry: name only the clicked card and its destination, so that
-  // one pair morphs and nothing else flies across the page.
-  var visualOf = function (el) { return el && (el.querySelector('.card__frame') || el.querySelector('.diagram') || el.querySelector('.dotfig') || el.querySelector('.chart-slot')); };
-  var titleOf = function (el) { return el && el.querySelector('.card__title, .entry__title'); };
-  var nameUp = function (el) {
-    var v = visualOf(el), t = titleOf(el);
-    if (v) v.style.viewTransitionName = 'entry-visual';
-    if (t) t.style.viewTransitionName = 'entry-title';
-    return function () { if (v) v.style.viewTransitionName = ''; if (t) t.style.viewTransitionName = ''; };
-  };
-  var clearSwap = null;
-  window.addEventListener('pageswap', function (evt) {
-    if (!evt.viewTransition || !evt.activation || !evt.activation.entry) return;
-    var to = new URL(evt.activation.entry.url), hash = to.hash;
-    // Leaving an entry for Home: remember the one on screen, so Home can
-    // shrink it back into its card.
-    if (/\/(index\.html)?$/.test(to.pathname)) {
-      var seen = Array.prototype.slice.call(document.querySelectorAll('.entry[id]')).filter(function (entry) {
-        var v = visualOf(entry), r = v && v.getBoundingClientRect();
-        return r && r.bottom > 80 && r.top < window.innerHeight - 80;
-      })[0];
-      if (seen) {
-        clearSwap = nameUp(seen);
-        try { sessionStorage.setItem('left-entry', seen.id); } catch (e) {}
-      }
-      return;
-    }
-    if (!hash) return;
-    var card = document.querySelector('.card__link[href$="' + hash + '"]');
-    if (card) clearSwap = nameUp(card);
-  });
-  // Back/forward cache can restore this page with the names still set; clear them.
-  window.addEventListener('pageshow', function () { if (clearSwap) { clearSwap(); clearSwap = null; } });
 })();
