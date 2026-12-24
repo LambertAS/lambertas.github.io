@@ -42,6 +42,31 @@
     }
   }
 
+  // Card pictures play once on scrolling into view, then replay on hover or
+  // keyboard focus. The finished drawing is the markup itself.
+  var pics = Array.prototype.slice.call(document.querySelectorAll('.pic'));
+  if (pics.length && hasIO && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    var play = function (pic) {
+      pic.classList.remove('is-playing');
+      pic.getBoundingClientRect(); // restart the animations
+      pic.classList.add('is-playing');
+    };
+    var picObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        picObserver.unobserve(entry.target);
+        play(entry.target);
+      });
+    }, { threshold: 0, rootMargin: '0px 0px -30% 0px' });
+    var hovers = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    pics.forEach(function (pic) {
+      picObserver.observe(pic);
+      var link = pic.closest('.card__link');
+      if (hovers) link.addEventListener('pointerenter', function () { play(pic); });
+      link.addEventListener('focus', function () { if (link.matches(':focus-visible')) play(pic); });
+    });
+  }
+
   // Keep scroll-padding equal to the floating header's real height, so
   // anchored entries and focused elements never land underneath it.
   var header = document.querySelector('.site-header');

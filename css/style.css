@@ -35,7 +35,6 @@
   --press-scale: 0.97;
   /* One hover system: every hover and focus-visible state shares this timing. */
   --hover-duration: 220ms;
-  --hover-stagger: 40ms;
 
   --radius-pill: 999px;
   --radius-panel: 8px;
@@ -794,19 +793,6 @@ main > .frame:last-child { padding-bottom: var(--space-9); }
   padding: var(--space-5) var(--space-4);
   background: var(--color-surface);
 }
-/* Card panels pick one of three drawings by their own width:
-   stacked (narrow) < 400px <= two rows (snake) < 560px <= one row (wide). */
-.card__panel .diagram__svg { display: none; width: 100%; height: auto; }
-.card__panel .diagram__svg--narrow { display: block; max-width: 340px; }
-@container (min-width: 400px) {
-  .card__panel .diagram__svg--snake { display: block; max-width: 540px; }
-  .card__panel--nosnake .diagram__svg--wide { display: block; }
-  .card__panel .diagram__svg--narrow { display: none; }
-}
-@container (min-width: 560px) {
-  .card__panel .diagram__svg--wide { display: block; max-width: 700px; }
-  .card__panel .diagram__svg--snake { display: none; }
-}
 .card__body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -836,6 +822,66 @@ main > .frame:last-child { padding-bottom: var(--space-9); }
   color: var(--color-text-muted);
 }
 .card__body .arrow-icon { margin-top: 0.45em; }
+
+/* Card pictures: one idea per project. The markup is the finished state, so
+   without JS or motion the picture is simply complete. js/motion.js adds
+   .is-playing when a card scrolls into view and again on hover or focus. */
+.pic { width: 100%; max-width: var(--pic-max); height: auto; overflow: visible; }
+.pic--for-wide { display: none; }
+@container (min-width: 480px) {
+  .pic--for-wide { display: block; }
+  .pic--for-narrow { display: none; }
+}
+.sheet__page { fill: var(--step-fill); stroke: var(--color-accent); stroke-width: 1.25; }
+.sheet__bars { fill: none; stroke: var(--color-accent); stroke-width: 3; }
+.cell { fill: var(--color-bg); stroke: var(--color-text-muted); stroke-width: 1; }
+.cell--key { fill: var(--color-accent); stroke: var(--color-accent); }
+.cell--lit { fill: var(--step-fill); stroke: var(--color-accent); }
+.cell--ghost { fill: none; stroke-dasharray: 3 3; }
+.defect__dot { fill: var(--color-accent); stroke: var(--color-accent); stroke-width: 2; }
+.defect__tick { fill: none; stroke: var(--color-bg); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.mail__way { fill: none; stroke: var(--color-accent); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.mail__body { fill: var(--color-accent); }
+.mail__flap { fill: none; stroke: var(--color-bg); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.screen__page { fill: var(--color-bg); stroke: var(--color-text-muted); stroke-width: 1.25; }
+.screen__bar { fill: none; stroke: var(--color-text-muted); stroke-width: 1.25; }
+.ui { fill: var(--color-border); }
+.ui--on { fill: var(--color-accent); }
+.ui--ring { fill: none; stroke: var(--color-accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.mark { fill: var(--color-accent); }
+.deal { fill: none; stroke: var(--color-text-muted); stroke-width: 2; stroke-dasharray: 1; }
+.wave { fill: var(--color-accent); }
+.hush, .word { fill: var(--color-text-muted); }
+.wave, .word { transform-box: fill-box; }
+.word { transform-origin: left center; }
+.wave { transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .is-playing .mail { animation: pic-mail 520ms var(--ease) calc(var(--i) * 160ms + 350ms) backwards; }
+  .is-playing .cell--path { animation: pic-page 260ms var(--ease-out) calc(var(--i) * 80ms + 200ms) backwards; }
+  .pic--sla.is-playing .cell--key { animation: pic-dot 320ms var(--ease-out) 720ms backwards; }
+  .is-playing .screen { animation: pic-fan 800ms var(--ease) 300ms backwards; }
+  .is-playing .screen__ui { animation: pic-fade 400ms var(--ease-out) 620ms backwards; }
+  .is-playing .mark { animation: pic-gather 760ms var(--ease) calc(var(--i) * 80ms + 250ms) backwards; }
+  .is-playing .deal { animation: pic-tick 300ms var(--ease-out) calc(var(--i) * 80ms + 800ms) backwards; }
+  .is-playing .wave { animation: pic-wave 420ms var(--ease-out) calc(var(--i) * 12ms + 100ms) backwards; }
+  .is-playing .word { animation: pic-word 260ms var(--ease-out) calc(var(--i) * 50ms + 600ms) backwards; }
+  .is-playing .sheet__page { animation: pic-page 380ms var(--ease-out) calc(var(--i) * 28ms) backwards; }
+  .is-playing .sheet__bars { animation: pic-fade 380ms var(--ease-out) calc(var(--i) * 28ms + 60ms) backwards; }
+  .is-playing .slip { animation: pic-slip 800ms var(--ease) 350ms backwards; }
+  .pic--rows.is-playing .cell--ghost { animation: pic-fade 400ms var(--ease-out) 700ms backwards; }
+  .is-playing .defect__dot { animation: pic-dot 260ms var(--ease-out) calc(var(--i) * 50ms + 200ms) backwards; }
+  .is-playing .defect__tick { animation: pic-tick 260ms var(--ease-out) calc(var(--i) * 50ms + 260ms) backwards; }
+}
+@keyframes pic-mail { from { opacity: 0; transform: translateX(-36px); } }
+@keyframes pic-fan { from { transform: translateX(var(--from)); } }
+@keyframes pic-gather { from { transform: translate(var(--x), var(--y)); } }
+@keyframes pic-wave { from { transform: scaleY(0.12); } }
+@keyframes pic-word { from { opacity: 0; transform: scaleX(0.2); } }
+@keyframes pic-page { from { fill: var(--color-bg); stroke: var(--color-text-muted); } }
+@keyframes pic-fade { from { opacity: 0; } }
+@keyframes pic-slip { from { transform: translateY(27px); } }
+@keyframes pic-dot { from { fill: var(--color-bg); stroke: var(--color-text-muted); } }
+@keyframes pic-tick { from { stroke-dashoffset: 1; opacity: 0; } }
 
 /* Research panels hold the same motif until the reproduction charts exist. */
 .card-grid--three .card__frame { flex: none; }
@@ -889,11 +935,6 @@ main > .frame:last-child { padding-bottom: var(--space-9); }
   stroke-linejoin: round;
 }
 .dg-joint { fill: var(--color-text-muted); }
-.card__link .dg-node rect,
-.card__link .dg-link,
-.card__link .dg-head {
-  transition: fill var(--hover-duration) var(--ease-out), stroke var(--hover-duration) var(--ease-out);
-}
 
 /* Draw-in, once, the first time a diagram scrolls into view (js/motion.js
    adds .is-drawn). Only with JS and with motion allowed; otherwise the
@@ -1289,12 +1330,6 @@ html:not(.js) .dotfig__label { display: none; }
 .card__link:focus-visible { border-color: var(--color-accent); }
 .card__link:focus-visible .card__title { text-decoration-color: var(--color-accent); }
 .card__link:focus-visible .arrow-icon { color: var(--color-accent); }
-.card__link:focus-visible .dg-node:not(.dg-node--key) rect {
-  stroke: var(--color-accent);
-  fill: var(--step-fill);
-}
-.card__link:focus-visible .dg-link,
-.card__link:focus-visible .dg-head { stroke: var(--color-accent); }
 
 /* Colour: hover */
 @media (hover: hover) and (pointer: fine) {
@@ -1306,12 +1341,6 @@ html:not(.js) .dotfig__label { display: none; }
   .card__link:hover { border-color: var(--color-accent); }
   .card__link:hover .card__title { text-decoration-color: var(--color-accent); }
   .card__link:hover .arrow-icon { color: var(--color-accent); }
-  .card__link:hover .dg-node:not(.dg-node--key) rect {
-    stroke: var(--color-accent);
-    fill: var(--step-fill);
-  }
-  .card__link:hover .dg-link,
-  .card__link:hover .dg-head { stroke: var(--color-accent); }
   .contact-icon-link:hover { color: var(--color-accent); border-color: var(--color-accent); }
   .entry-index__link:hover { color: var(--color-text); }
 }
@@ -1323,11 +1352,6 @@ html:not(.js) .dotfig__label { display: none; }
   .card__link:focus-visible .arrow-icon { transform: translateX(4px); }
   .button--primary:focus-visible { transform: translateY(-1px); }
   .card__link:focus-visible .card__panel { transform: scale(1.03); }
-  /* The signature: nodes light up one after another along the arrows.
-     The delay applies only on the way in, so leaving clears at once. */
-  .card__link:focus-visible .dg-node rect { transition-delay: calc(var(--i, 0) * var(--hover-stagger)); }
-  .card__link:focus-visible .dg-link,
-  .card__link:focus-visible .dg-head { transition-delay: calc(2 * var(--hover-stagger)); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .teaser-link:hover .arrow-icon,
@@ -1335,9 +1359,6 @@ html:not(.js) .dotfig__label { display: none; }
   .card__link:hover .arrow-icon { transform: translateX(4px); }
   .button--primary:hover { transform: translateY(-1px); }
   .card__link:hover .card__panel { transform: scale(1.03); }
-  .card__link:hover .dg-node rect { transition-delay: calc(var(--i, 0) * var(--hover-stagger)); }
-  .card__link:hover .dg-link,
-  .card__link:hover .dg-head { transition-delay: calc(2 * var(--hover-stagger)); }
 }
 
 /* ==========================================================================
