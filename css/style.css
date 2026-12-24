@@ -989,6 +989,22 @@ main > .frame:last-child { padding-bottom: var(--space-9); }
   color: var(--color-text-muted);
   margin: 0 0 var(--space-4);
 }
+/* What came out of the work, in one line, before the detail. */
+.entry__result {
+  max-width: 52ch;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+/* Closing section on Home. */
+.contact__lead {
+  max-width: 34ch;
+  margin: 0 0 var(--space-6);
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.contact .hero__actions { margin: 0; }
 /* Institutions read from across the room: big slab names. */
 .rail-grid--entries .entry__title {
   font-size: clamp(1.875rem, 1.1rem + 2.4vw, 3rem);
