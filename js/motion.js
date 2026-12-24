@@ -2,6 +2,10 @@
   var root = document.documentElement;
   var hasIO = 'IntersectionObserver' in window;
 
+  window.addEventListener('load', function () {
+    setTimeout(function () { root.classList.add('is-loaded'); }, 200);
+  });
+
   // Scroll-triggered reveals: one staggered entrance per list.
   var revealEls = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
   if (revealEls.length) {
@@ -124,7 +128,7 @@
 
   // Work index: the pill follows whichever entry is in the reading band.
   var index = document.querySelector('.entry-index__list');
-  if (index && hasIO) {
+  if (index) {
     var indexLinks = Array.prototype.slice.call(index.querySelectorAll('.entry-index__link'));
     var pill = document.createElement('li');
     pill.className = 'entry-index__pill';
@@ -144,19 +148,25 @@
         }
       });
     };
-    var spy = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) { if (entry.isIntersecting) markEntry(entry.target.id); });
-    }, { rootMargin: '-35% 0px -60% 0px' });
-    indexLinks.forEach(function (link) {
-      var target = document.getElementById(link.getAttribute('href').slice(1));
-      if (target) spy.observe(target);
-    });
-    markEntry((location.hash || '#' + indexLinks[0].getAttribute('href').slice(1)).slice(1));
+    // Current entry: the last one whose top has passed 40% of the window.
+    // Worked out from positions, so a long jump can't leave it behind.
+    var targets = indexLinks.map(function (link) { return document.getElementById(link.getAttribute('href').slice(1)); });
+    var marked = null, queued = false;
+    var spy = function () {
+      queued = false;
+      var line = window.innerHeight * 0.4, now = targets[0];
+      targets.forEach(function (el) { if (el.getBoundingClientRect().top <= line) now = el; });
+      if (now.id !== marked) { marked = now.id; markEntry(marked); }
+    };
+    var queue = function () { if (!queued) { queued = true; requestAnimationFrame(spy); } };
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', function () { marked = null; queue(); });
+    spy();
   }
 
   // Card to entry: name only the clicked card and its destination, so that
   // one pair morphs and nothing else flies across the page.
-  var visualOf = function (el) { return el && (el.querySelector('.card__frame') || el.querySelector('.diagram') || el.querySelector('.chart-slot')); };
+  var visualOf = function (el) { return el && (el.querySelector('.card__frame') || el.querySelector('.diagram') || el.querySelector('.dotfig') || el.querySelector('.chart-slot')); };
   var titleOf = function (el) { return el && el.querySelector('.card__title, .entry__title'); };
   var nameUp = function (el) {
     var v = visualOf(el), t = titleOf(el);
@@ -167,7 +177,20 @@
   var clearSwap = null;
   window.addEventListener('pageswap', function (evt) {
     if (!evt.viewTransition || !evt.activation || !evt.activation.entry) return;
-    var hash = new URL(evt.activation.entry.url).hash;
+    var to = new URL(evt.activation.entry.url), hash = to.hash;
+    // Leaving an entry for Home: remember the one on screen, so Home can
+    // shrink it back into its card.
+    if (/\/(index\.html)?$/.test(to.pathname)) {
+      var seen = Array.prototype.slice.call(document.querySelectorAll('.entry[id]')).filter(function (entry) {
+        var v = visualOf(entry), r = v && v.getBoundingClientRect();
+        return r && r.bottom > 80 && r.top < window.innerHeight - 80;
+      })[0];
+      if (seen) {
+        clearSwap = nameUp(seen);
+        try { sessionStorage.setItem('left-entry', seen.id); } catch (e) {}
+      }
+      return;
+    }
     if (!hash) return;
     var card = document.querySelector('.card__link[href$="' + hash + '"]');
     if (card) clearSwap = nameUp(card);

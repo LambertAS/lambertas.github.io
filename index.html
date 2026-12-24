@@ -5,13 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lambert Aditama Soehardjianto | Data &amp; Business Analyst</title>
 <meta name="description" content="Portfolio of Lambert Aditama Soehardjianto, a data and business analyst working between the people who have the question and the systems that hold the answer.">
+<link rel="canonical" href="https://lambertas.github.io/">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta property="og:title" content="Lambert Aditama Soehardjianto | Data &amp; Business Analyst">
 <meta property="og:description" content="Portfolio of Lambert Aditama Soehardjianto, a data and business analyst working between the people who have the question and the systems that hold the answer.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lambertas.github.io/">
+<meta property="og:image" content="https://lambertas.github.io/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Lambert Aditama Soehardjianto, data and business analyst">
 <meta property="og:site_name" content="Lambert Aditama Soehardjianto">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lambertas.github.io/img/share.jpg">
 <meta name="twitter:title" content="Lambert Aditama Soehardjianto | Data &amp; Business Analyst">
 <meta name="twitter:description" content="Portfolio of Lambert Aditama Soehardjianto, a data and business analyst working between the people who have the question and the systems that hold the answer.">
 <script>
@@ -24,10 +30,64 @@
   } catch (e) {}
 })();
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Lambert Aditama Soehardjianto",
+  "url": "https://lambertas.github.io/",
+  "image": "https://lambertas.github.io/img/portrait.webp",
+  "jobTitle": "Data and business analyst",
+  "email": "mailto:lambertaditama@gmail.com",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Jakarta",
+    "addressCountry": "ID"
+  },
+  "alumniOf": {
+    "@type": "CollegeOrUniversity",
+    "name": "BINUS University"
+  },
+  "knowsLanguage": [
+    "id",
+    "en",
+    "zh"
+  ],
+  "sameAs": [
+    "https://linkedin.com/in/lambert-aditama-soehardjianto",
+    "https://researchgate.net/profile/Lambert-Aditama-Soehardjianto",
+    "https://github.com/LambertAS"
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600&family=Public+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="expect" href="#site-end" blocking="render">
+<script>
+// Entry back to card: when a Work or Research entry was on screen as the
+// visitor left, and its card is in view here, the entry shrinks into the card
+// (the entry side is named in js/motion.js).
+window.addEventListener('pagereveal', function (evt) {
+  var id = null;
+  try { id = sessionStorage.getItem('left-entry'); sessionStorage.removeItem('left-entry'); } catch (e) {}
+  if (!id || !evt.viewTransition) return;
+  var link = document.querySelector('.card__link[href$="#' + id + '"]');
+  var card = link && link.closest('.card');
+  if (!card) return;
+  var box = card.getBoundingClientRect();
+  if (box.bottom < 80 || box.top > innerHeight - 80) return;
+  // The section is already known to the visitor: show it settled.
+  var section = card.closest('[data-enter]');
+  section.classList.add('is-in', 'is-settled');
+  var v = card.querySelector('.card__frame'), t = card.querySelector('.card__title');
+  v.style.viewTransitionName = 'entry-visual';
+  t.style.viewTransitionName = 'entry-title';
+  var clear = function () { v.style.viewTransitionName = ''; t.style.viewTransitionName = ''; };
+  evt.viewTransition.finished.then(clear, clear);
+});
+</script>
 <noscript><style>[data-reveal]{opacity:1;transform:none;}</style></noscript>
 </head>
 <body>
@@ -64,7 +124,7 @@
 
   <header class="hero">
     <div class="hero__text">
-      <h1 class="hero__name">Lambert Aditama Soehardjianto</h1>
+      <h1 class="hero__name"><span class="hero__word">Lambert</span> <span class="hero__word">Aditama</span> <span class="hero__word">Soehardjianto</span></h1>
       <p class="hero__role">Data and business analyst. I work between the people who have the question and the systems that hold the answer.</p>
       <p class="hero__intro">Computer Science and Statistics graduate from BINUS. From February to October 2026 I was a data analyst intern in HR information systems at PT Lion Super Indo, building survey analytics and workflow automation between HR and IT. I care more about whether a number is trustworthy than whether it is impressive.</p>
       <div class="hero__actions">
@@ -256,7 +316,7 @@
         <ol class="card-grid card-grid--three">
           <li class="card" data-reveal style="--i:0">
             <a class="card__link" href="research.html#stroke-smote">
-              <span class="card__frame"><span class="card__panel"><svg class="motif" viewBox="0 0 360 120" aria-hidden="true"><path class="motif__line" d="M8 60H352"/><circle class="motif__dot" cx="40" cy="59" r="4"/><circle class="motif__dot" cx="82" cy="61" r="4"/><circle class="motif__dot" cx="124" cy="60" r="4"/><circle class="motif__dot" cx="166" cy="63" r="4"/><circle class="motif__dot" cx="208" cy="62" r="4"/><circle class="motif__dot" cx="250" cy="66" r="4"/><circle class="motif__dot motif__dot--flag" cx="278" cy="92" r="5.5"/><circle class="motif__dot" cx="306" cy="69" r="4"/></svg></span></span>
+              <span class="card__frame"><span class="card__panel"><svg class="ptgrid" viewBox="0 0 356 186" aria-hidden="true"><circle class="pt pt--lit" cx="25" cy="25" r="10" style="--i:0"/><circle class="pt pt--lit" cx="59" cy="25" r="10" style="--i:1"/><circle class="pt pt--lit" cx="93" cy="25" r="10" style="--i:2"/><circle class="pt pt--lit" cx="127" cy="25" r="10" style="--i:3"/><circle class="pt pt--lit" cx="161" cy="25" r="10" style="--i:4"/><circle class="pt pt--lit" cx="195" cy="25" r="10" style="--i:5"/><circle class="pt pt--lit" cx="229" cy="25" r="10" style="--i:6"/><circle class="pt pt--lit" cx="263" cy="25" r="10" style="--i:7"/><circle class="pt pt--lit" cx="297" cy="25" r="10" style="--i:8"/><circle class="pt pt--lit" cx="331" cy="25" r="10" style="--i:9"/><circle class="pt pt--lit" cx="25" cy="59" r="10" style="--i:10"/><circle class="pt pt--lit" cx="59" cy="59" r="10" style="--i:11"/><circle class="pt pt--lit" cx="93" cy="59" r="10" style="--i:12"/><circle class="pt pt--lit" cx="127" cy="59" r="10" style="--i:13"/><circle class="pt pt--lit" cx="161" cy="59" r="10" style="--i:14"/><circle class="pt pt--lit" cx="195" cy="59" r="10" style="--i:15"/><circle class="pt pt--lit" cx="229" cy="59" r="10" style="--i:16"/><circle class="pt pt--lit" cx="263" cy="59" r="10" style="--i:17"/><circle class="pt pt--lit" cx="297" cy="59" r="10" style="--i:18"/><circle class="pt pt--lit" cx="331" cy="59" r="10" style="--i:19"/><circle class="pt pt--lit" cx="25" cy="93" r="10" style="--i:20"/><circle class="pt pt--lit" cx="59" cy="93" r="10" style="--i:21"/><circle class="pt pt--lit" cx="93" cy="93" r="10" style="--i:22"/><circle class="pt pt--lit" cx="127" cy="93" r="10" style="--i:23"/><circle class="pt pt--lit" cx="161" cy="93" r="10" style="--i:24"/><circle class="pt pt--lit" cx="195" cy="93" r="10" style="--i:25"/><circle class="pt pt--lit" cx="229" cy="93" r="10" style="--i:26"/><circle class="pt pt--lit" cx="263" cy="93" r="10" style="--i:27"/><circle class="pt pt--lit" cx="297" cy="93" r="10" style="--i:28"/><circle class="pt pt--lit" cx="331" cy="93" r="10" style="--i:29"/><circle class="pt pt--lit" cx="25" cy="127" r="10" style="--i:30"/><circle class="pt pt--lit" cx="59" cy="127" r="10" style="--i:31"/><circle class="pt pt--lit" cx="93" cy="127" r="10" style="--i:32"/><circle class="pt pt--lit" cx="127" cy="127" r="10" style="--i:33"/><circle class="pt pt--lit" cx="161" cy="127" r="10" style="--i:34"/><circle class="pt pt--lit" cx="195" cy="127" r="10" style="--i:35"/><circle class="pt pt--lit" cx="229" cy="127" r="10" style="--i:36"/><circle class="pt pt--lit" cx="263" cy="127" r="10" style="--i:37"/><circle class="pt pt--lit" cx="297" cy="127" r="10" style="--i:38"/><circle class="pt" cx="331" cy="127" r="10" style="--i:39"/><circle class="pt" cx="25" cy="161" r="10" style="--i:40"/><circle class="pt" cx="59" cy="161" r="10" style="--i:41"/><circle class="pt" cx="93" cy="161" r="10" style="--i:42"/><circle class="pt" cx="127" cy="161" r="10" style="--i:43"/><circle class="pt" cx="161" cy="161" r="10" style="--i:44"/><circle class="pt" cx="195" cy="161" r="10" style="--i:45"/><circle class="pt" cx="229" cy="161" r="10" style="--i:46"/><circle class="pt" cx="263" cy="161" r="10" style="--i:47"/><circle class="pt" cx="297" cy="161" r="10" style="--i:48"/><circle class="pt" cx="331" cy="161" r="10" style="--i:49"/></svg></span></span>
               <span class="card__body">
                 <span>
                   <span class="card__title">Learning from Imbalanced Stroke Data: SMOTE vs SMOTE-ENN</span>
@@ -338,8 +398,6 @@
 
 <script src="js/theme.js"></script>
 <script src="js/motion.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
 <script src="js/hero-motion.js"></script>
 </body>
 </html>

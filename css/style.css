@@ -51,6 +51,9 @@
   --color-text-muted: #4A5866;
   --color-accent: #0F6B6B;
   --color-outlier: #0F6B6B;
+  /* Lit diagram step: 14% accent on the page color. Plain hex, because Chrome
+     paints color-mix() as black inside an animated SVG fill. */
+  --step-fill: #D4E3E2;
   --shadow-tint: oklch(0.25 0.03 240 / 0.3);
 
   /* Bands: Night Slate sections that alternate with Paper */
@@ -74,6 +77,7 @@
   --color-text-muted: #9AA9B5;
   --color-accent: #4DB6AC;
   --color-outlier: #4DB6AC;
+  --step-fill: #192C2F;
   --shadow-tint: oklch(0 0 0 / 0.5);
   --image-outline: oklch(1 0 0 / 0.1);
   --band-bg: #1C2631;
@@ -91,6 +95,7 @@
     --color-text-muted: #9AA9B5;
     --color-accent: #4DB6AC;
     --color-outlier: #4DB6AC;
+    --step-fill: #192C2F;
     --shadow-tint: oklch(0 0 0 / 0.5);
     --image-outline: oklch(1 0 0 / 0.1);
     --band-bg: #1C2631;
@@ -169,9 +174,15 @@ body {
   font-size: 1rem;
   line-height: 1.6;
   transition: background-color var(--duration-base) var(--ease), color var(--duration-base) var(--ease);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
+body > main { flex: 1 0 auto; width: 100%; }
 @media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
+  /* Only after load, so arriving on an entry is a jump, not a long scroll. */
+  html.is-loaded { scroll-behavior: smooth; }
 }
 /* A faint graph-paper grid fixed behind every page, so all sections read as
    one sheet. Bands and cards are opaque and sit over it. */
@@ -539,12 +550,9 @@ main { display: block; }
   line-height: 1;
   letter-spacing: -0.02em;
   margin: 0 0 var(--space-5);
-  animation: hero-name-in 480ms var(--ease-out) both;
 }
-@keyframes hero-name-in {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+/* js/hero-motion.js lifts each word into place; they are visible throughout. */
+.hero__word { display: inline-block; }
 .hero__role {
   font-size: 1.1875rem;
   line-height: 1.55;
@@ -663,18 +671,18 @@ main { display: block; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero__portrait img {
-    animation: portrait-in 400ms var(--ease-out) 120ms both;
+    animation: portrait-in 700ms var(--ease) both;
   }
 }
 @keyframes portrait-in {
-  from { opacity: 0; transform: scale(0.98); }
-  to { opacity: 1; transform: scale(1); }
+  from { transform: scale(0.97); }
+  to { transform: none; }
 }
 
 /* ==========================================================================
    Calibration line: the signature element. A residual plot: predictions stay
    close to the reference line at low-to-mid risk, then drift as risk rises.
-   One point is flagged and held apart. js/hero-motion.js (GSAP) plays a
+   One point is flagged and held apart. js/hero-motion.js plays a
    one-time entrance; no-JS and reduced-motion visitors see this resting state.
    ========================================================================== */
 .hero__calibration {
@@ -910,6 +918,28 @@ main > .frame:last-child { padding-bottom: var(--space-9); }
   .js [data-diagram]:not(.is-drawn) .dg-joint { opacity: 0; }
 }
 
+/* Steps light up one after another as the diagram travels up the window, and
+   dim again on the way back: the reader's own scroll runs the process. Same
+   colours as the card hover. Browsers without scroll timelines, and visitors
+   with reduced motion, keep the plain diagram. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-diagram] { view-timeline: --steps block; }
+    [data-diagram] .dg-node:not(.dg-node--key) rect,
+    [data-diagram] .dg-link,
+    [data-diagram] .dg-head {
+      animation: step-link linear both;
+      animation-timeline: --steps;
+      animation-range: cover calc(24% + var(--i, 0) * 6%) cover calc(30% + var(--i, 0) * 6%);
+    }
+    [data-diagram] .dg-node:not(.dg-node--key) rect { animation-name: step-node; }
+  }
+}
+@keyframes step-node {
+  to { stroke: var(--color-accent); fill: var(--step-fill); }
+}
+@keyframes step-link { to { stroke: var(--color-accent); } }
+
 /* ==========================================================================
    Rail: metadata beside content on wide screens, stacked above it on narrow
    ========================================================================== */
@@ -944,6 +974,7 @@ main > .frame:last-child { padding-bottom: var(--space-9); }
    ========================================================================== */
 .entry { padding-top: var(--space-8); }
 .entry:first-child { padding-top: 0; }
+.entry:not(:last-child) { padding-bottom: var(--space-7); }
 .entry + .entry { border-top: 1px solid var(--color-border); }
 .entry__content { min-width: 0; }
 .entry__title {
@@ -973,6 +1004,126 @@ main > .frame:last-child { padding-bottom: var(--space-9); }
   border-radius: 12px;
   background: var(--color-surface);
 }
+
+/* ==========================================================================
+   Dot figure (Research, stroke paper): one dot per test patient. Filled and
+   hollow carry the meaning, not colour alone; js/stroke-dots.js fills it.
+   ========================================================================== */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.dotfig {
+  container-type: inline-size;
+  margin: var(--space-5) 0 var(--space-6);
+  padding: clamp(16px, 3vw, 28px);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+.dotfig__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+}
+html:not(.js) .dotfig__controls,
+html:not(.js) .dotfig .dots,
+html:not(.js) .dotfig__label { display: none; }
+.seg { border: 0; margin: 0; padding: 0; min-width: 0; }
+.seg legend,
+.dotfig__stats dt {
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+.seg legend { margin-bottom: var(--space-2); }
+.seg__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 20px;
+  background: var(--color-bg);
+}
+.seg__opt { position: relative; cursor: pointer; }
+.seg__opt input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.seg__opt span {
+  display: block;
+  padding: 7px 13px;
+  border-radius: 17px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  transition: background-color var(--hover-duration) var(--ease-out), color var(--hover-duration) var(--ease-out);
+}
+.seg__opt input:checked + span { background: var(--color-accent); color: var(--color-bg); }
+.seg__opt input:focus-visible + span { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.dotfig__stats {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: var(--space-2) var(--space-7);
+  margin: var(--space-5) 0 0;
+}
+.dotfig__stats dd {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.25rem, 6cqi, 2rem);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dotfig__label { margin: var(--space-5) 0 var(--space-3); font-size: 0.875rem; line-height: 1.4; }
+.dots { display: grid; }
+.dots i { aspect-ratio: 1; border-radius: 50%; }
+.dots--pos { grid-template-columns: repeat(10, 1fr); gap: 6px; max-width: 300px; }
+.dots--pos i {
+  border: 1.5px solid var(--color-text-muted);
+  transition: background-color 220ms var(--ease-out) var(--d, 0ms), border-color 220ms var(--ease-out) var(--d, 0ms);
+}
+.dots--pos .is-lit { background: var(--color-accent); border-color: var(--color-accent); }
+.dots--neg { grid-template-columns: repeat(36, 1fr); gap: 2px; }
+.dots--neg i {
+  background: color-mix(in oklab, var(--color-text-muted) 38%, var(--color-surface));
+  transform: scale(0.6);
+  transition: background-color 220ms var(--ease-out) var(--d, 0ms), transform 220ms var(--ease-out) var(--d, 0ms);
+}
+.dots--neg .is-lit { background: var(--color-text); transform: scale(1); }
+@container (min-width: 520px) {
+  .dots--pos { grid-template-columns: repeat(25, 1fr); max-width: none; }
+  .dots--neg { grid-template-columns: repeat(54, 1fr); gap: 3px; }
+}
+.dotfig__caption { margin-top: var(--space-5); font-size: 0.8125rem; line-height: 1.5; color: var(--color-text-muted); }
+/* A link inside small muted text needs a resting underline to be seen as one. */
+.ink-link--on { text-decoration: underline; text-underline-offset: 0.2em; }
+@media (prefers-reduced-motion: reduce) {
+  .dots i { transition-delay: 0ms !important; }
+}
+/* Home card: the same 50 patients, 39 caught. */
+.ptgrid { width: min(100%, 300px); height: auto; }
+.pt { fill: none; stroke: var(--color-text-muted); stroke-width: 2; }
+.pt--lit { fill: var(--color-accent); stroke: var(--color-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .card__link:focus-visible .pt--lit { animation: pt-on 220ms var(--ease-out) calc(var(--i) * 12ms) backwards; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card__link:hover .pt--lit { animation: pt-on 220ms var(--ease-out) calc(var(--i) * 12ms) backwards; }
+}
+@keyframes pt-on { from { fill: transparent; stroke: var(--color-text-muted); } }
 
 /* ==========================================================================
    How I work
@@ -1124,7 +1275,7 @@ main > .frame:last-child { padding-bottom: var(--space-9); }
 .card__link:focus-visible .arrow-icon { color: var(--color-accent); }
 .card__link:focus-visible .dg-node:not(.dg-node--key) rect {
   stroke: var(--color-accent);
-  fill: color-mix(in oklab, var(--color-accent) 14%, var(--color-bg));
+  fill: var(--step-fill);
 }
 .card__link:focus-visible .dg-link,
 .card__link:focus-visible .dg-head { stroke: var(--color-accent); }
@@ -1141,7 +1292,7 @@ main > .frame:last-child { padding-bottom: var(--space-9); }
   .card__link:hover .arrow-icon { color: var(--color-accent); }
   .card__link:hover .dg-node:not(.dg-node--key) rect {
     stroke: var(--color-accent);
-    fill: color-mix(in oklab, var(--color-accent) 14%, var(--color-bg));
+    fill: var(--step-fill);
   }
   .card__link:hover .dg-link,
   .card__link:hover .dg-head { stroke: var(--color-accent); }
@@ -1202,6 +1353,10 @@ main > .frame:last-child { padding-bottom: var(--space-9); }
     transition-delay: calc(180ms + var(--i, 0) * 40ms);
   }
 }
+
+/* Returning from an entry: the section is shown settled, with no entrance. */
+.js [data-enter].is-settled .section__heading,
+.js [data-enter].is-settled [data-reveal] { transition: none; }
 
 /* ==========================================================================
    Reduced motion
