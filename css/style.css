@@ -574,12 +574,12 @@ main { display: block; }
 .hero__role {
   font-size: var(--text-lead);
   line-height: 1.55;
-  max-width: 44ch;
+  max-width: 56ch;
   margin: 0 0 var(--space-4);
   text-wrap: pretty;
 }
 .hero__intro {
-  max-width: 58ch;
+  max-width: 66ch;
   margin: 0 0 var(--space-5);
   text-wrap: pretty;
 }
@@ -628,16 +628,6 @@ main { display: block; }
   font-size: var(--text-label);
   color: var(--color-text-muted);
 }
-/* Status marker: the same teal as the plot's flagged point. */
-.status-dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: var(--space-2);
-  border-radius: 50%;
-  background: var(--color-outlier);
-  vertical-align: middle;
-}
 .hero__portrait {
   width: min(72%, 340px);
 }
@@ -645,7 +635,7 @@ main { display: block; }
 .glance {
   display: grid;
   gap: var(--space-4) var(--space-5);
-  padding: var(--space-4) 0;
+  padding: var(--space-4) 0 var(--space-2);
   border-top: 1px solid var(--color-border);
 }
 .glance__row {
@@ -1455,7 +1445,7 @@ html:not(.js) .story__step { min-height: 0; margin-bottom: var(--space-4); }
     grid-column: 1 / -1;
     grid-row: 2;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: var(--space-6);
+    margin-top: var(--space-5);
   }
   /* Its own row: the plot never draws across the photo at any width. */
   .hero__calibration {
