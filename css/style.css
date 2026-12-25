@@ -972,6 +972,98 @@ main > .frame:last-child { padding-bottom: var(--space-9); }
 @keyframes step-link { to { stroke: var(--color-accent); } }
 
 /* ==========================================================================
+   Work demos (js/work-demos.js; markup from .claude/tools/demos.js)
+   ========================================================================== */
+.demo {
+  margin: var(--space-5) 0 var(--space-6);
+  padding: clamp(16px, 4vw, 28px);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+html:not(.js) .demo .seg,
+html:not(.js) .demo__bar { display: none; }
+.demo .seg__row { width: fit-content; }
+.demo__stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5) var(--space-6);
+  margin-top: var(--space-5);
+}
+.demo__stage svg { min-width: 0; height: auto; overflow: visible; }
+.demo__main { flex: 1.4 1 260px; }
+.demo__side { flex: 1 1 180px; }
+.draw { flex: 1 1 210px; }
+.demo__screen { flex: 0 1 440px; margin: 0 auto; }
+.demo text { font-family: var(--font-mono); font-size: 12px; fill: var(--color-text-muted); }
+.demo .num,
+.demo .pile-n { font-weight: 500; fill: var(--color-text); }
+.demo__say {
+  min-height: 3.9em;
+  margin-top: var(--space-5);
+  font-family: var(--font-display);
+  font-size: var(--text-lead);
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+.demo__note { margin-top: var(--space-2); font-size: var(--text-label); line-height: 1.5; color: var(--color-text-muted); }
+.demo__bar { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.demo__legend { flex: 1 0 100%; font-family: var(--font-mono); font-size: var(--text-label); color: var(--color-text-muted); }
+.demo__btn {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  color: var(--color-accent);
+  font-size: var(--text-small);
+  font-weight: 600;
+  transition: background-color var(--hover-duration) var(--ease-out), color var(--hover-duration) var(--ease-out), transform 160ms var(--ease-out);
+}
+.demo__btn:active { transform: scale(var(--press-scale)); }
+.demo .track { fill: none; stroke: var(--color-text-muted); stroke-opacity: 0.4; stroke-width: 2; }
+/* Sort */
+.team rect { stroke: var(--color-accent); fill: var(--step-fill); }
+.demo .team text { fill: var(--color-text); }
+.t-A rect { fill: var(--color-accent); }
+.demo .t-A text { fill: var(--color-bg); }
+.t-C rect { fill: var(--color-bg); stroke: var(--color-text-muted); }
+.link { fill: none; stroke: var(--color-text-muted); stroke-width: 1.5; }
+.pip { fill: none; stroke: var(--color-text-muted); stroke-width: 1.25; }
+.pip.on { fill: var(--color-text-muted); }
+.truth { fill: none; stroke: var(--color-text-muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.demo .now,
+.bar { fill: var(--color-accent); }
+/* Sample */
+.person { fill: var(--color-bg); stroke: var(--color-text-muted); stroke-width: 1.25; transition: fill 220ms var(--ease-out), stroke 220ms var(--ease-out); }
+.person.is-in { fill: var(--color-text-muted); }
+.person.g0.is-in { fill: var(--color-accent); stroke: var(--color-accent); }
+.true-line { fill: none; stroke: var(--color-text-muted); stroke-width: 1.5; stroke-dasharray: 3 4; }
+/* Tickets */
+.ticket { stroke-width: 1.5; }
+.is-done { fill: var(--color-accent); stroke: var(--color-accent); }
+.is-late { fill: var(--color-text); stroke: var(--color-text); }
+.is-open { fill: var(--color-bg); stroke: var(--color-text-muted); stroke-dasharray: 3 3; }
+.demo__figure { flex: 1 1 150px; font-size: var(--text-lead); }
+.demo__big {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 2.4rem + 2.5vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+/* Roles */
+.frame-line { fill: var(--color-bg); stroke: var(--color-text-muted); stroke-width: 1.25; }
+.demo .demo__screen { overflow: hidden; }
+.block rect { fill: var(--color-surface); stroke: var(--color-border); }
+.block path { fill: none; stroke: var(--color-text-muted); stroke-opacity: 0.45; stroke-width: 3; stroke-linecap: round; }
+.demo .block text { fill: var(--color-text); }
+.block--admin rect { fill: var(--step-fill); stroke: var(--color-accent); }
+
+/* ==========================================================================
    Rail: metadata beside content on wide screens, stacked above it on narrow
    ========================================================================== */
 .rail-grid {
@@ -1282,6 +1374,73 @@ html:not(.js) .story__step { min-height: 0; margin-bottom: var(--space-4); }
   .languages-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+.used {
+  display: grid;
+  gap: var(--space-1) var(--space-5);
+  margin-top: var(--space-3);
+  font-size: var(--text-small);
+}
+.used__tool { margin-right: var(--space-2); font-family: var(--font-mono); font-size: var(--text-label); color: var(--color-text-muted); }
+
+/* ==========================================================================
+   Timeline (About). Bars share one axis: 2019 to 2026, 96 months.
+   ========================================================================== */
+.path { --years: repeating-linear-gradient(90deg, var(--color-border) 0 1px, transparent 1px 12.5%); }
+.path__years {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  color: var(--color-text-muted);
+}
+.path__years {
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-2));
+  z-index: 1;
+  padding: var(--space-2) 0;
+  background: var(--color-bg);
+}
+.path .ink-link,
+.used .ink-link { color: var(--color-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.path__item .entry__meta { margin-bottom: 0; }
+.path__item { display: grid; align-content: start; padding: var(--space-5) 0; border-top: 1px solid var(--color-border); }
+.path__date { font-family: var(--font-mono); font-size: var(--text-label); color: var(--color-text-muted); }
+.path__kind { margin-left: var(--space-2); color: var(--color-accent); }
+.path__span { position: relative; height: 28px; margin: var(--space-2) 0 var(--space-3); background: var(--years); }
+.path__bar {
+  position: absolute;
+  top: 7px;
+  left: min(calc(var(--from) / 96 * 100%), 100% - 14px);
+  width: calc((var(--to) - var(--from)) / 96 * 100%);
+  min-width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 7px;
+  background: var(--color-accent);
+  transform-origin: left;
+}
+.path__item--research .path__bar { background: var(--color-text); border-color: var(--color-text); }
+.path__item--study .path__bar { background: var(--step-fill); }
+.path__item--beyond .path__bar { background: var(--color-bg); border-color: var(--color-text-muted); }
+.path__title { font-family: var(--font-display); font-size: var(--text-title); font-weight: 600; line-height: 1.25; text-wrap: balance; }
+.path__item .prose { margin-top: var(--space-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .js .path__bar { transition: transform 700ms var(--ease-out) 120ms; }
+  .js .path__item:not(.is-visible) .path__bar { transform: scaleX(0); }
+}
+@media (max-width: 759px) {
+  .path__years { font-size: 11px; }
+}
+@media (min-width: 760px) {
+  .used { grid-template-columns: repeat(2, minmax(0, auto)); justify-content: start; }
+  .path__years { width: 44%; margin-left: 56%; }
+  .path__item { grid-template-columns: 56% 44%; }
+  .path__date { grid-column: 1; }
+  .path__text { grid-column: 1; padding-right: var(--space-6); }
+  .path__span { grid-area: 1 / 2 / span 2 / 3; height: auto; min-height: 28px; margin: calc(-1 * var(--space-5)) 0; }
+  .path__bar { top: 50%; margin-top: -7px; }
+}
+
 /* ==========================================================================
    Contact / footer
    ========================================================================== */
@@ -1331,6 +1490,7 @@ html:not(.js) .story__step { min-height: 0; margin-bottom: var(--space-4); }
   .button--primary:hover { background-color: color-mix(in oklab, var(--color-accent) 80%, var(--color-text)); }
   .site-nav__link:not([aria-current="page"]):hover { color: var(--color-text); }
   .theme-toggle:hover { color: var(--color-text); }
+  .demo__btn:hover { background: var(--color-accent); color: var(--color-bg); }
   .card__link:hover { border-color: var(--color-accent); box-shadow: var(--card-shadow-lift); }
   .card__link:hover .card__title { text-decoration-color: var(--color-accent); }
   .card__link:hover .arrow-icon { color: var(--color-accent); }

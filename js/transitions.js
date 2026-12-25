@@ -14,7 +14,7 @@
     var from = 'PageRevealEvent' in window && window.navigation && navigation.activation && navigation.activation.from;
     return from && from.url && navigation.activation.navigationType !== 'reload' ? place(from.url) : -1;
   };
-  var VISUAL = '.card__frame, .diagram, .story__stage, .chart-slot';
+  var VISUAL = '.card__frame, .diagram, .demo__stage, .story__stage, .chart-slot';
   var TITLE = '.card__title, .entry__title';
 
   // Name one picture and one title, so only that pair morphs.
