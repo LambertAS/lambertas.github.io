@@ -92,7 +92,7 @@
     if (running) requestAnimationFrame(frame);
   };
   var wake = function () {
-    if (running || still) return;
+    if (running || still || !field) return; // no field yet: the window has no size
     running = true;
     last = performance.now();
     requestAnimationFrame(frame);
